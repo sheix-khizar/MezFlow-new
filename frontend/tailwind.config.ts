@@ -21,6 +21,18 @@ const config: Config = {
           800: "#9a3412",
           900: "#7c2d12",
         },
+        pinkBrand: {
+          50: "#fdf2f8",
+          100: "#fce7f3",
+          200: "#fbcfe8",
+          300: "#f472b6",
+          400: "#e11d48",
+          500: "#d70f64", // Foodpanda Crimson Pink primary
+          600: "#be123c",
+          700: "#9f1239",
+          800: "#881337",
+          900: "#4c0519",
+        },
         surface: {
           dark: "#0b0f17",
           card: "#131b2e",
