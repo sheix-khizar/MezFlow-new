@@ -11,7 +11,7 @@ interface ItemModalProps {
   onAddToCart: (payload: {
     item: MenuItem;
     selectedModifiers: SelectedModifier[];
-    specialInstructions: string;
+    specialInstructions: (spiceLevel !== "Medium" ? "[Spice: " + spiceLevel + "] " : "") + specialInstructions,
     quantity: number;
     calculatedTotal: number;
   }) => void;
@@ -103,7 +103,7 @@ export function ItemModal({
     onAddToCart({
       item,
       selectedModifiers: formattedModifiers,
-      specialInstructions: ${spiceLevel !== "Medium" ? [Spice: ]  : ""}.trim(),
+      specialInstructions: (spiceLevel !== "Medium" ? "[Spice: " + spiceLevel + "] " : "") + specialInstructions,
       quantity,
       calculatedTotal: totalPrice,
     });
