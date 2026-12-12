@@ -39,7 +39,7 @@ export default function StorefrontPage() {
 
       {/* Restaurant Hero Banner */}
       <div className="relative bg-slate-900 text-white">
-        <div className="absolute inset-0 opacity-40 bg-cover bg-center" style={{ backgroundImage: url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80') }} />
+        <div className="absolute inset-0 opacity-40 bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80')" }} />
         <div className="relative max-w-5xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-20 h-20 rounded-2xl bg-white shadow-xl flex items-center p-2 overflow-hidden border-2 border-brand-pink">
