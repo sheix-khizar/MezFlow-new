@@ -4,9 +4,10 @@ import React, { useState } from "react";
 import { FulfillmentHeader } from "@/components/customer/FulfillmentHeader";
 import { CategoryCarousel } from "@/components/customer/CategoryCarousel";
 import { StoreCartDrawer } from "@/components/customer/StoreCartDrawer";
+import { ItemModal } from "@/components/customer/ItemModal";
 import { MOCK_MENU_CATEGORIES } from "@/data/mockMenu";
 import { MenuItem } from "@/types/menu";
-import { Star, Clock, MapPin, Search, Plus, ShieldCheck, Flame } from "lucide-react";
+import { Star, Clock, MapPin, Search, Plus, ShieldCheck, Flame, SlidersHorizontal } from "lucide-react";
 
 export default function StorefrontPage() {
   const [fulfillmentMode, setFulfillmentMode] = useState<'delivery' | 'takeaway' | 'pre_book' | 'table_qr'>('delivery');
@@ -14,14 +15,42 @@ export default function StorefrontPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [cartItems, setCartItems] = useState<Array<{ item: MenuItem; quantity: number; selectedModifiers: any[] }>>([]);
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
+  const [modalItem, setModalItem] = useState<MenuItem | null>(null);
 
-  const handleAddToCart = (item: MenuItem) => {
-    setCartItems(prev => {
-      const existing = prev.find(p => p.item.id === item.id);
-      if (existing) {
-        return prev.map(p => p.item.id === item.id ? { ...p, quantity: p.quantity + 1 } : p);
+  const handleOpenCustomizer = (dish: MenuItem) => {
+    setModalItem(dish);
+  };
+
+  const handleAddCustomizedToCart = (payload: {
+    item: MenuItem;
+    selectedModifiers: any[];
+    specialInstructions: string;
+    quantity: number;
+    calculatedTotal: number;
+  }) => {
+    setCartItems(prev => [
+      ...prev,
+      {
+        item: { ...payload.item, price: payload.calculatedTotal / payload.quantity },
+        quantity: payload.quantity,
+        selectedModifiers: payload.selectedModifiers,
       }
-      return [...prev, { item, quantity: 1, selectedModifiers: [] }];
+    ]);
+    setIsCartOpen(true);
+  };
+
+  const handleQuickAdd = (e: React.MouseEvent, dish: MenuItem) => {
+    e.stopPropagation();
+    if (dish.modifier_groups && dish.modifier_groups.length > 0) {
+      setModalItem(dish);
+      return;
+    }
+    setCartItems(prev => {
+      const existing = prev.find(p => p.item.id === dish.id && (!p.selectedModifiers || p.selectedModifiers.length === 0));
+      if (existing) {
+        return prev.map(p => p === existing ? { ...p, quantity: p.quantity + 1 } : p);
+      }
+      return [...prev, { item: dish, quantity: 1, selectedModifiers: [] }];
     });
     setIsCartOpen(true);
   };
@@ -96,26 +125,50 @@ export default function StorefrontPage() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {cat.items.map((dish) => (
-                  <div key={dish.id} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col justify-between">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex-1">
-                        <h3 className="font-bold text-slate-900 text-base">{dish.name}</h3>
-                        <p className="text-xs text-brand-pink font-semibold mt-0.5">{dish.name_ur}</p>
-                        <p className="text-slate-600 text-xs mt-2 leading-relaxed">{dish.description}</p>
+                {cat.items.map((dish) => {
+                  const hasModifiers = dish.modifier_groups && dish.modifier_groups.length > 0;
+                  return (
+                    <div 
+                      key={dish.id} 
+                      onClick={() => handleOpenCustomizer(dish)}
+                      className="bg-white rounded-2xl p-4 shadow-sm hover:shadow-md border border-slate-100 flex flex-col justify-between cursor-pointer group transition-all"
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-bold text-slate-900 group-hover:text-brand-pink transition-colors text-base">
+                              {dish.name}
+                            </h3>
+                            {hasModifiers && (
+                              <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
+                                <SlidersHorizontal className="w-2.5 h-2.5" /> Options
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-brand-pink font-semibold mt-0.5">{dish.name_ur}</p>
+                          <p className="text-slate-600 text-xs mt-2 leading-relaxed">{dish.description}</p>
+                        </div>
+                        <div className="w-20 h-20 rounded-xl bg-slate-100 overflow-hidden relative shadow-inner">
+                          <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=80" alt={dish.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                          {dish.dietary_tags?.includes('spicy') && (
+                            <span className="absolute bottom-1 right-1 bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded font-bold flex items-center gap-0.5 shadow">
+                              <Flame className="w-3 h-3" />
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <div className="w-20 h-20 rounded-xl bg-slate-100 overflow-hidden relative">
-                        <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=80" alt={dish.name} className="w-full h-full object-cover" />
+                      <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-100">
+                        <span className="text-base font-extrabold text-slate-900">Rs. {dish.price.toLocaleString()}</span>
+                        <button 
+                          onClick={(e) => handleQuickAdd(e, dish)} 
+                          className="bg-brand-pink hover:bg-brand-dark text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-md flex items-center gap-1 active:scale-95 transition-all"
+                        >
+                          <Plus className="w-4 h-4" /> {hasModifiers ? "Customize" : "Add"}
+                        </button>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-100">
-                      <span className="text-base font-extrabold text-slate-900">Rs. {dish.price.toLocaleString()}</span>
-                      <button onClick={() => handleAddToCart(dish)} className="bg-brand-pink text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-md flex items-center gap-1">
-                        <Plus className="w-4 h-4" /> Add
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </section>
           );
@@ -138,6 +191,15 @@ export default function StorefrontPage() {
         </div>
       )}
 
+      {/* Interactive Item Customizer Modal */}
+      <ItemModal
+        item={modalItem}
+        isOpen={!!modalItem}
+        onClose={() => setModalItem(null)}
+        onAddToCart={handleAddCustomizedToCart}
+      />
+
+      {/* Omni-Channel Checkout Drawer */}
       <StoreCartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
